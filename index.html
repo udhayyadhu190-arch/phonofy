@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Fluxify — Mobile & Desktop Friendly Music Player</title>
+  <link rel="manifest" href="data:application/manifest+json,{"name":"Fluxify","short_name":"Fluxify","start_url":".","display":"standalone","background_color":"#000000","theme_color":"#1db954"}">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #121212;
+      --bg-tertiary: #1e1e1e;
+      --bg-card: #181818;
+      --bg-sidebar: #000000;
+      --bg-header: rgba(0, 0, 0, 0.98);
+      --text-primary: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-muted: #7e7e7e;
+      --border-color: rgba(255,255,255,0.1);
+      --accent-color: #1db954;
+      --accent-gradient: linear-gradient(135deg, #1db954, #1ed760);
+      --delete-color: #ff6b6b;
+      --hover-bg: #282828;
+    }
+
+    body.light-mode {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f8f8;
+      --bg-tertiary: #eeeeee;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f8f8f8;
+      --bg-header: #ffffff;
+      --text-primary: #121212;
+      --text-secondary: #666666;
+      --text-muted: #999999;
+      --border-color: rgba(0,0,0,0.1);
+      --hover-bg: #e6e6e6;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-tertiary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-color);
+      border-radius: 10px;
+    }
+
+    /* ========== MOBILE FIRST DESIGN ========== */
+    @media (max-width: 768px) {
+      /* Sidebar - slide from left */
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 0;
+        height: 100%;
+        z-index: 1000;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        width: 280px;
+        background: var(--bg-sidebar);
+        padding: 20px 16px;
+        overflow-y: auto;
+      }
+      .sidebar.open {
+        left: 0;
+        box-shadow: 2px 0 20px rgba(0,0,0,0.5);
+      }
+      
+      /* Menu toggle button */
+      .menu-toggle {
+        display: flex !important;
+        background: var(--bg-tertiary);
+        border: none;
+        padding: 10px 14px;
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 1.3rem;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .menu-toggle:active {
+        transform: scale(0.95);
+        background: var(--accent-color);
+      }
+      
+      /* Main content padding for mobile */
+      .main-content {
+        padding: 16px !important;
+        padding-bottom: 100px !important;
+      }
+      
+      /* Song grid - 2 columns on mobile */
+      .songs-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+      }
+      
+      /* Song cards - better touch targets */
+      .song-card {
+        padding: 12px !important;
+        border-radius: 12px !important;
+      }
+      .song-card:active {
+        transform: scale(0.97);
+        background: var(--hover-bg);
+      }
+      
+      .card-art {
+        height: 100px !important;
+        font-size: 2rem !important;
+      }
+      
+      /* Header buttons - smaller on mobile */
+      .search-bar {
+        width: 120px !important;
+        font-size: 0.7rem !important;
+        padding: 8px 12px !important;
+      }
+      .action-btn, .shuffle-btn, .theme-toggle, .sleep-btn, .eq-btn, .export-btn, .import-btn {
+        padding: 8px 10px !important;
+        font-size: 0.7rem !important;
+        min-width: 44px !important;
+      }
+      
+      .logo-text {
+        font-size: 1rem !important;
+      }
+      .logo-icon {
+        width: 32px !important;
+        height: 32px !important;
+        font-size: 16px !important;
+      }
+      
+      /* Hide desktop player on mobile */
+      .desktop-player {
+        display: none !important;
+      }
+      .mobile-player {
+        display: block !important;
+      }
+      
+      .greeting {
+        font-size: 1.3rem !important;
+      }
+      .sub {
+        font-size: 0.7rem !important;
+      }
+      
+      /* Smart sections - horizontal scroll */
+      .recent-grid {
+        gap: 12px !important;
+      }
+      .recent-art {
+        width: 70px !important;
+        height: 70px !important;
+        font-size: 1.8rem !important;
+      }
+      .recent-name {
+        font-size: 0.65rem !important;
+        width: 70px !important;
+      }
+      
+      /* Visualizer height */
+      .visualizer-container {
+        height: 60px !important;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .menu-toggle {
+        display: none !important;
+      }
+      .mobile-player {
+        display: none !important;
+      }
+      .songs-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
+        gap: 20px !important;
+      }
+    }
+
+    /* ========== DESKTOP PLAYER ========== */
+    .desktop-player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 90;
+      backdrop-filter: blur(20px);
+    }
+
+    /* ========== MOBILE PLAYER - THUMB FRIENDLY ========== */
+    .mobile-player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border-color);
+      padding: 12px 16px;
+      z-index: 90;
+      backdrop-filter: blur(20px);
+    }
+
+    .mobile-track-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-mini-art {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mobile-track-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mobile-track-title {
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-track-artist {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .mobile-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-progress-bar {
+      flex: 1;
+      height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .mobile-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent-color);
+      border-radius: 4px;
+    }
+
+    .mobile-time {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      min-width: 35px;
+      font-family: monospace;
+    }
+
+    .jump-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .jump-btn {
+      background: var(--bg-tertiary);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .jump-btn:active {
+      transform: scale(0.95);
+      background: var(--accent-color);
+      color: #000;
+    }
+
+    .mobile-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+    }
+
+    .mobile-ctrl-btn {
+      background: var(--bg-tertiary);
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--text-primary);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-ctrl-btn:active {
+      transform: scale(0.92);
+      background: var(--accent-color);
+      color: #000;
+    }
+
+    .mobile-play-pause {
+      background: var(--accent-color);
+      color: #000;
+      width: 64px;
+      height: 64px;
+      font-size: 2rem;
+      box-shadow: 0 4px 15px rgba(29,185,84,0.3);
+    }
+
+    /* ========== COMMON STYLES ========== */
+    .header {
+      background: var(--bg-header);
+      backdrop-filter: blur(20px);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      background: var(--accent-gradient);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-bar {
+      background: var(--bg-tertiary);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 40px;
+      color: var(--text-primary);
+      width: 200px;
+      outline: none;
+      font-size: 0.8rem;
+    }
+    .search-bar:focus {
+      border: 1px solid var(--accent-color);
+    }
+
+    .action-btn, .shuffle-btn, .theme-toggle, .sleep-btn, .eq-btn, .export-btn, .import-btn {
+      background: var(--bg-tertiary);
+      border: none;
+      padding: 8px 12px;
+      border-radius: 40px;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all 0.2s;
+      font-weight: 500;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .action-btn:active, .shuffle-btn:active, .theme-toggle:active, .sleep-btn:active, .eq-btn:active, .export-btn:active, .import-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn {
+      background: var(--accent-color);
+      color: #000;
+      font-weight: 600;
+    }
+
+    .shuffle-btn.active, .sleep-btn.active, .eq-btn.active {
+      background: var(--accent-color);
+      color: #000;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      padding: 20px 12px;
+      overflow-y: auto;
+      height: calc(100vh - 65px);
+    }
+
+    .sidebar h3 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      margin-top: 20px;
+    }
+    .sidebar h3:first-child {
+      margin-top: 0;
+    }
+
+    .genre-playlist, .custom-playlist {
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      font-size: 0.85rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .genre-playlist:active, .custom-playlist:active {
+      transform: scale(0.98);
+      background: var(--hover-bg);
+    }
+    .genre-playlist.active, .custom-playlist.active {
+      background: var(--hover-bg);
+      color: var(--accent-color);
+    }
+
+    .count {
+      margin-left: auto;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: rgba(0,0,0,0.2);
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .create-playlist-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background: transparent;
+      border: 1px dashed var(--accent-color);
+      border-radius: 10px;
+      color: var(--accent-color);
+      cursor: pointer;
+      font-size: 0.8rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .create-playlist-btn:active {
+      transform: scale(0.98);
+      background: rgba(29,185,84,0.1);
+    }
+
+    .dashboard {
+      display: flex;
+      height: calc(100vh - 65px);
+      overflow: hidden;
+    }
+
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-secondary);
+      padding: 20px 24px;
+    }
+
+    .greeting {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      font-size: 0.75rem;
+    }
+
+    /* Smart Sections */
+    .smart-section {
+      margin-bottom: 25px;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .recent-grid {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+    }
+    .recent-item {
+      text-align: center;
+      cursor: pointer;
+      min-width: 75px;
+      transition: transform 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .recent-item:active {
+      transform: scale(0.95);
+    }
+    .recent-art {
+      width: 75px;
+      height: 75px;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    .recent-name {
+      font-size: 0.7rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 75px;
+    }
+
+    .visualizer-container {
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      margin-bottom: 20px;
+      height: 70px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .songs-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .song-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      border: 1px solid var(--border-color);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .song-card:active {
+      transform: scale(0.98);
+    }
+
+    .card-art {
+      aspect-ratio: 1;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .add-to-playlist-icon {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: var(--accent-color);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.2s;
+      color: #000;
+    }
+    .song-card:hover .add-to-playlist-icon,
+    .song-card:active .add-to-playlist-icon {
+      opacity: 1;
+    }
+
+    .song-title {
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .delete-song-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.7);
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      color: white;
+      font-size: 11px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .song-card:hover .delete-song-btn,
+    .song-card:active .delete-song-btn {
+      opacity: 1;
+    }
+
+    /* Desktop Player Components */
+    .track-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 180px;
+    }
+    .mini-art {
+      width: 50px;
+      height: 50px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .player-controls {
+      display: flex;
+      gap: 12px;
+    }
+    .ctrl-btn {
+      background: var(--bg-tertiary);
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ctrl-btn:active {
+      transform: scale(0.92);
+    }
+    .play-pause {
+      background: var(--accent-color);
+      color: #000;
+      width: 48px;
+      height: 48px;
+      font-size: 1.3rem;
+    }
+    .progress-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar-bg {
+      flex: 1;
+      height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent-color);
+      border-radius: 4px;
+    }
+    .time {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      min-width: 38px;
+      font-family: monospace;
+    }
+    .extra-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .speed-btn {
+      background: var(--bg-tertiary);
+      border: none;
+      padding: 5px 12px;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    /* Modals */
+    .now-playing-fullscreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-primary);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+    }
+    .now-playing-fullscreen.open {
+      transform: translateY(0);
+    }
+    .fullscreen-art {
+      width: 260px;
+      height: 260px;
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      margin-bottom: 25px;
+    }
+    .fullscreen-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .fullscreen-artist {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    .fullscreen-controls {
+      display: flex;
+      gap: 25px;
+      margin-bottom: 25px;
+    }
+    .fullscreen-ctrl {
+      background: var(--bg-tertiary);
+      border: none;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+    .fullscreen-play {
+      background: var(--accent-color);
+      color: #000;
+      width: 65px;
+      height: 65px;
+      font-size: 1.7rem;
+    }
+    .fullscreen-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--bg-tertiary);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .eq-modal, .sleep-modal {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      padding: 20px;
+      width: 90%;
+      max-width: 350px;
+      z-index: 200;
+      display: none;
+      border: 1px solid var(--accent-color);
+    }
+    .eq-modal.show, .sleep-modal.show {
+      display: block;
+    }
+    .eq-sliders {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .eq-slider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .eq-slider input {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      height: 120px;
+      width: 30px;
+    }
+    .sleep-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .sleep-option {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      border-radius: 40px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .sleep-cancel {
+      background: var(--delete-color);
+      color: white;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-color);
+      color: #000;
+      padding: 10px 20px;
+      border-radius: 50px;
+      z-index: 1000;
+      animation: slideUp 0.3s ease;
+      font-weight: 500;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.error {
+      background: #ff6b6b;
+      color: white;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+    .modal-content {
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      padding: 24px;
+      width: 300px;
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 12px;
+      margin: 16px 0;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .modal-buttons button {
+      padding: 8px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      border: none;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <button class="menu-toggle" id="menuToggleBtn">☰</button>
+      <div class="logo-icon">🎵</div>
+      <div class="logo-text">Fluxify</div>
+    </div>
+    <div class="header-actions">
+      <input type="text" id="searchInput" class="search-bar" placeholder="🔍 Search...">
+      <button class="export-btn" id="exportBtn">📤</button>
+      <button class="import-btn" id="importBtn">📥</button>
+      <button class="sleep-btn" id="sleepBtn">⏲️</button>
+      <button class="eq-btn" id="eqBtn">🎛️</button>
+      <button class="shuffle-btn" id="shuffleBtn">🔀</button>
+      <button class="theme-toggle" id="themeToggleBtn">🌙</button>
+      <button class="action-btn" id="globalAddBtn">+</button>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <div class="sidebar" id="sidebar">
+      <h3>YOUR LIBRARY</h3>
+      <div id="genrePlaylists">
+        <div class="genre-playlist" data-genre="all"><span>🎵</span><span>All Songs</span><span class="count" id="allCount">0</span></div>
+        <div class="genre-playlist" data-genre="romantic"><span>💖</span><span>Romantic</span><span class="count" id="romanticCount">0</span></div>
+        <div class="genre-playlist" data-genre="uplift"><span>⚡</span><span>Energy</span><span class="count" id="upliftCount">0</span></div>
+        <div class="genre-playlist" data-genre="chill"><span>🌙</span><span>Chill</span><span class="count" id="chillCount">0</span></div>
+      </div>
+      <h3>YOUR PLAYLISTS</h3>
+      <div id="customPlaylistsContainer"></div>
+      <button class="create-playlist-btn" id="createPlaylistBtn">+ Create Playlist</button>
+    </div>
+
+    <div class="main-content" id="mainContent">
+      <div class="greeting">Your Music Library</div>
+      <div class="sub">Add MP3 • Export/Import • Works offline</div>
+      
+      <div class="smart-section" id="recentSection">
+        <div class="section-title">🕐 Recently Played</div>
+        <div class="recent-grid" id="recentGrid"></div>
+      </div>
+      <div class="smart-section" id="mostPlayedSection">
+        <div class="section-title">🔥 Most Played</div>
+        <div class="recent-grid" id="mostPlayedGrid"></div>
+      </div>
+      <div class="smart-section" id="recommendedSection">
+        <div class="section-title">✨ For You</div>
+        <div class="recent-grid" id="recommendedGrid"></div>
+      </div>
+      
+      <div class="visualizer-container" onclick="openFullscreen()">
+        <canvas id="audioVisualizer"></canvas>
+      </div>
+      <div id="songsGrid" class="songs-grid"></div>
+    </div>
+  </div>
+
+  <div class="desktop-player">
+    <div class="track-info">
+      <div class="mini-art" id="miniArt" onclick="openFullscreen()">🎵</div>
+      <div><h4 id="currentTrackTitle" style="font-size:0.85rem;">No songs</h4><p id="currentTrackArtist" style="font-size:0.7rem; color:var(--text-muted);">Add music</p></div>
+    </div>
+    <div class="player-controls">
+      <button class="ctrl-btn" id="prevBtn">⏮️</button>
+      <button class="ctrl-btn play-pause" id="playPauseBtn">▶️</button>
+      <button class="ctrl-btn" id="nextBtn">⏭️</button>
+    </div>
+    <div class="progress-area">
+      <span class="time" id="currentTime">0:00</span>
+      <div class="progress-bar-bg" id="progressBarBg"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="time" id="durationTime">0:00</span>
+    </div>
+    <div class="jump-buttons">
+      <button class="jump-btn" id="jumpBackBtn">15s</button>
+      <button class="jump-btn" id="jumpForwardBtn">30s</button>
+    </div>
+    <div class="extra-controls">
+      <button class="speed-btn" id="speedBtn">1x</button>
+      <div style="width:70px; height:4px; background:var(--bg-tertiary); border-radius:4px; cursor:pointer;" id="volumeBar"><div id="volumeFill" style="width:70%; height:100%; background:var(--accent-color); border-radius:4px;"></div></div>
+    </div>
+  </div>
+
+  <div class="mobile-player">
+    <div class="mobile-track-info">
+      <div class="mobile-mini-art" id="mobileMiniArt" onclick="openFullscreen()">🎵</div>
+      <div class="mobile-track-details">
+        <div class="mobile-track-title" id="mobileTrackTitle">No songs</div>
+        <div class="mobile-track-artist" id="mobileTrackArtist">Add music</div>
+      </div>
+    </div>
+    <div class="mobile-progress">
+      <span class="mobile-time" id="mobileCurrentTime">0:00</span>
+      <div class="mobile-progress-bar" id="mobileProgressBar"><div class="mobile-progress-fill" id="mobileProgressFill"></div></div>
+      <span class="mobile-time" id="mobileDurationTime">0:00</span>
+    </div>
+    <div class="jump-buttons">
+      <button class="jump-btn" id="mobileJumpBackBtn">◀◀ 15s</button>
+      <button class="jump-btn" id="mobileJumpForwardBtn">30s ▶▶</button>
+    </div>
+    <div class="mobile-controls">
+      <button class="mobile-ctrl-btn" id="mobilePrevBtn">⏮️</button>
+      <button class="mobile-ctrl-btn mobile-play-pause" id="mobilePlayPauseBtn">▶️</button>
+      <button class="mobile-ctrl-btn" id="mobileNextBtn">⏭️</button>
+    </div>
+  </div>
+
+  <div class="now-playing-fullscreen" id="fullscreenPlayer">
+    <button class="fullscreen-close" onclick="closeFullscreen()">✕</button>
+    <div class="fullscreen-art" id="fullscreenArt">🎵</div>
+    <div class="fullscreen-title" id="fullscreenTitle">Select a song</div>
+    <div class="fullscreen-artist" id="fullscreenArtist">Fluxify</div>
+    <div class="fullscreen-controls">
+      <button class="fullscreen-ctrl" id="fullscreenPrevBtn">⏮️</button>
+      <button class="fullscreen-ctrl fullscreen-play" id="fullscreenPlayBtn">▶️</button>
+      <button class="fullscreen-ctrl" id="fullscreenNextBtn">⏭️</button>
+    </div>
+    <div class="progress-area" style="width: 80%; margin-top: 20px;">
+      <span class="time" id="fullscreenCurrentTime">0:00</span>
+      <div class="progress-bar-bg" id="fullscreenProgressBar"><div class="progress-fill" id="fullscreenProgressFill"></div></div>
+      <span class="time" id="fullscreenDurationTime">0:00</span>
+    </div>
+  </div>
+
+  <div class="eq-modal" id="eqModal">
+    <h3 style="text-align:center;">Equalizer</h3>
+    <div class="eq-sliders">
+      <div class="eq-slider"><span>Bass</span><input type="range" id="eqBass" min="-12" max="12" value="0"><span id="bassVal">0</span></div>
+      <div class="eq-slider"><span>Mid</span><input type="range" id="eqMid" min="-12" max="12" value="0"><span id="midVal">0</span></div>
+      <div class="eq-slider"><span>Treble</span><input type="range" id="eqTreble" min="-12" max="12" value="0"><span id="trebleVal">0</span></div>
+    </div>
+    <button style="width:100%; padding:10px; background:var(--accent-color); border:none; border-radius:30px; cursor:pointer;" id="resetEqBtn">Reset</button>
+  </div>
+
+  <div class="sleep-modal" id="sleepModal">
+    <h3>⏲️ Sleep Timer</h3>
+    <div class="sleep-options">
+      <div class="sleep-option" data-minutes="30">30 Minutes</div>
+      <div class="sleep-option" data-minutes="60">1 Hour</div>
+      <div class="sleep-option" data-minutes="90">1.5 Hours</div>
+      <div class="sleep-option" data-minutes="120">2 Hours</div>
+      <div class="sleep-option sleep-cancel" id="cancelSleepTimer">Cancel Timer</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ========== INDEXEDDB FOR PERMANENT STORAGE ==========
+  const DB_NAME = 'FluxifyDB';
+  const DB_VERSION = 2;
+  const SONGS_STORE = 'songs';
+  const PLAYLISTS_STORE = 'playlists';
+  const STATS_STORE = 'stats';
+
+  let db = null;
+  let allSongs = [];
+  let customPlaylists = [];
+  let currentPlaylist = "all";
+  let currentSong = null;
+  let isPlaying = false;
+  let audio = new Audio();
+  let currentSpeed = 1;
+  let searchQuery = "";
+  let shuffleMode = false;
+  let shuffledQueue = [];
+  let playHistory = [];
+  let playCounts = {};
+  let sleepTimer = null;
+  let sleepActive = false;
+  let audioContext = null;
+  let sourceNode = null;
+  let bassFilter = null;
+  let midFilter = null;
+  let trebleFilter = null;
+
+  function getArtwork(genre) {
+    const icons = { romantic: '💖', uplift: '⚡', chill: '🌙', default: '🎵' };
+    return icons[genre] || icons.default;
+  }
+
+  function detectGenre(title) {
+    const t = title.toLowerCase();
+    if (t.includes('love') || t.includes('heart') || t.includes('romantic') || t.includes('kadhal')) return 'romantic';
+    if (t.includes('energy') || t.includes('party') || t.includes('dance')) return 'uplift';
+    return 'chill';
+  }
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => { db = request.result; resolve(db); };
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(SONGS_STORE)) db.createObjectStore(SONGS_STORE, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(PLAYLISTS_STORE)) db.createObjectStore(PLAYLISTS_STORE, { keyPath: 'id' });
+        if (!db.objectStoreNames.contains(STATS_STORE)) db.createObjectStore(STATS_STORE, { keyPath: 'id' });
+      };
+    });
+  }
+
+  async function saveSongToDB(song) {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([SONGS_STORE], 'readwrite');
+      transaction.objectStore(SONGS_STORE).put(song);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    });
+  }
+
+  async function loadSongsFromDB() {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([SONGS_STORE], 'readonly');
+      const request = transaction.objectStore(SONGS_STORE).getAll();
+      request.onsuccess = () => {
+        const songs = request.result;
+        songs.forEach(song => {
+          if (song.fileData) {
+            const binaryString = atob(song.fileData);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+            const blob = new Blob([bytes], { type: 'audio/mpeg' });
+            song.url = URL.createObjectURL(blob);
+          }
+        });
+        resolve(songs);
+      };
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function deleteSongFromDB(songId) {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([SONGS_STORE], 'readwrite');
+      transaction.objectStore(SONGS_STORE).delete(songId);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    });
+  }
+
+  async function savePlaylistToDB(playlist) {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([PLAYLISTS_STORE], 'readwrite');
+      transaction.objectStore(PLAYLISTS_STORE).put(playlist);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    });
+  }
+
+  async function loadPlaylistsFromDB() {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([PLAYLISTS_STORE], 'readonly');
+      const request = transaction.objectStore(PLAYLISTS_STORE).getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function loadStatsFromDB() {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([STATS_STORE], 'readonly');
+      const request = transaction.objectStore(STATS_STORE).get('stats');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function saveStatsToDB(stats) {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([STATS_STORE], 'readwrite');
+      transaction.objectStore(STATS_STORE).put({ id: 'stats', ...stats });
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+    });
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+    });
+  }
+
+  // Export/Import Functions
+  async function exportLibrary() {
+    try {
+      showToast("📤 Preparing export...");
+      const songs = await loadSongsFromDB();
+      const playlists = await loadPlaylistsFromDB();
+      const stats = await loadStatsFromDB();
+      const exportData = { version: 1, exportedAt: new Date().toISOString(), songs: songs, playlists: playlists || [], stats: stats || { playCounts: {}, playHistory: [] } };
+      const jsonStr = JSON.stringify(exportData);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fluxify_backup_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`✅ Exported ${songs.length} songs!`);
+    } catch (error) { showToast("❌ Export failed", true); }
+  }
+
+  async function importLibrary(file) {
+    try {
+      showToast("📥 Reading backup...");
+      const text = await file.text();
+      const importData = JSON.parse(text);
+      if (!importData.songs || !Array.isArray(importData.songs)) throw new Error("Invalid format");
+      showToast(`📀 Importing ${importData.songs.length} songs...`);
+      const transaction = db.transaction([SONGS_STORE, PLAYLISTS_STORE, STATS_STORE], 'readwrite');
+      await transaction.objectStore(SONGS_STORE).clear();
+      await transaction.objectStore(PLAYLISTS_STORE).clear();
+      await transaction.objectStore(STATS_STORE).clear();
+      for (const song of importData.songs) {
+        if (song.fileData) {
+          const binaryString = atob(song.fileData);
+          const bytes = new Uint8Array(binaryString.length);
+          for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
+          const blob = new Blob([bytes], { type: 'audio/mpeg' });
+          song.url = URL.createObjectURL(blob);
+        }
+        await saveSongToDB(song);
+      }
+      if (importData.playlists) for (const playlist of importData.playlists) await savePlaylistToDB(playlist);
+      if (importData.stats) await saveStatsToDB(importData.stats);
+      allSongs = await loadSongsFromDB();
+      customPlaylists = await loadPlaylistsFromDB() || [];
+      const stats = await loadStatsFromDB();
+      if (stats) { playCounts = stats.playCounts || {}; playHistory = stats.playHistory || []; }
+      updateCounts(); renderGrid(); renderPlaylists(); renderSmartSections();
+      if (allSongs.length > 0) loadSong(allSongs[0], false);
+      showToast(`✅ Imported ${importData.songs.length} songs!`);
+    } catch (error) { showToast("❌ Import failed", true); }
+  }
+
+  function triggerImport() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (e) => { if (e.target.files.length > 0) importLibrary(e.target.files[0]); };
+    input.click();
+  }
+
+  async function recordPlay(songId) {
+    playCounts[songId] = (playCounts[songId] || 0) + 1;
+    playHistory = [songId, ...playHistory.filter(id => id !== songId)].slice(0, 20);
+    await saveStatsToDB({ playCounts, playHistory });
+    renderSmartSections();
+  }
+
+  function getRecentlyPlayed() { return playHistory.map(id => allSongs.find(s => s.id === id)).filter(s => s).slice(0, 8); }
+  function getMostPlayed() { return [...allSongs].sort((a, b) => (playCounts[b.id] || 0) - (playCounts[a.id] || 0)).slice(0, 8); }
+  function getRecommended() {
+    if (!currentSong || allSongs.length === 0) return allSongs.slice(0, 8);
+    const sameGenre = allSongs.filter(s => s.genre === currentSong.genre && s.id !== currentSong.id);
+    const otherGenre = allSongs.filter(s => s.genre !== currentSong.genre && s.id !== currentSong.id);
+    return [...sameGenre, ...otherGenre].slice(0, 8);
+  }
+
+  function renderSmartSections() {
+    const recent = getRecentlyPlayed();
+    const mostPlayed = getMostPlayed();
+    const recommended = getRecommended();
+    document.getElementById('recentGrid').innerHTML = recent.map(song => `<div class="recent-item" onclick="playSongById('${song.id}')"><div class="recent-art">${song.artwork}</div><div class="recent-name">${song.title.substring(0, 12)}</div></div>`).join('');
+    document.getElementById('mostPlayedGrid').innerHTML = mostPlayed.map(song => `<div class="recent-item" onclick="playSongById('${song.id}')"><div class="recent-art">${song.artwork}</div><div class="recent-name">${song.title.substring(0, 12)}</div></div>`).join('');
+    document.getElementById('recommendedGrid').innerHTML = recommended.map(song => `<div class="recent-item" onclick="playSongById('${song.id}')"><div class="recent-art">${song.artwork}</div><div class="recent-name">${song.title.substring(0, 12)}</div></div>`).join('');
+    document.querySelectorAll('.smart-section').forEach(section => { section.style.display = section.querySelectorAll('.recent-item').length === 0 ? 'none' : 'block'; });
+  }
+
+  window.playSongById = function(songId) { const song = allSongs.find(s => s.id === songId); if (song) loadSong(song, true); };
+
+  function setupEqualizer() {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (sourceNode) try { sourceNode.disconnect(); } catch(e) {}
+    if (audioContext.state === 'suspended') audioContext.resume();
+    sourceNode = audioContext.createMediaElementSource(audio);
+    bassFilter = audioContext.createBiquadFilter(); bassFilter.type = 'lowshelf'; bassFilter.frequency.value = 200; bassFilter.gain.value = parseInt(document.getElementById('eqBass').value);
+    midFilter = audioContext.createBiquadFilter(); midFilter.type = 'peaking'; midFilter.frequency.value = 1000; midFilter.Q.value = 1; midFilter.gain.value = parseInt(document.getElementById('eqMid').value);
+    trebleFilter = audioContext.createBiquadFilter(); trebleFilter.type = 'highshelf'; trebleFilter.frequency.value = 4000; trebleFilter.gain.value = parseInt(document.getElementById('eqTreble').value);
+    sourceNode.connect(bassFilter); bassFilter.connect(midFilter); midFilter.connect(trebleFilter); trebleFilter.connect(audioContext.destination);
+  }
+
+  function updateEqualizer() {
+    if (bassFilter) bassFilter.gain.value = parseInt(document.getElementById('eqBass').value);
+    if (midFilter) midFilter.gain.value = parseInt(document.getElementById('eqMid').value);
+    if (trebleFilter) trebleFilter.gain.value = parseInt(document.getElementById('eqTreble').value);
+    document.getElementById('bassVal').innerText = document.getElementById('eqBass').value;
+    document.getElementById('midVal').innerText = document.getElementById('eqMid').value;
+    document.getElementById('trebleVal').innerText = document.getElementById('eqTreble').value;
+  }
+
+  function jumpBack() { if (audio.currentTime) audio.currentTime = Math.max(0, audio.currentTime - 15); }
+  function jumpForward() { if (audio.duration) audio.currentTime = Math.min(audio.duration, audio.currentTime + 30); }
+
+  function setSleepTimer(minutes) {
+    if (sleepTimer) clearTimeout(sleepTimer);
+    const milliseconds = minutes * 60 * 1000;
+    sleepTimer = setTimeout(() => { if (isPlaying) togglePlay(); sleepActive = false; document.getElementById('sleepBtn').classList.remove('active'); showToast(`⏰ Music paused after ${minutes} min`); }, milliseconds);
+    sleepActive = true; document.getElementById('sleepBtn').classList.add('active'); showToast(`⏲️ Sleep timer: ${minutes} min`); document.getElementById('sleepModal').classList.remove('show');
+  }
+
+  function cancelSleepTimer() { if (sleepTimer) clearTimeout(sleepTimer); sleepActive = false; document.getElementById('sleepBtn').classList.remove('active'); showToast("⏲️ Timer cancelled"); document.getElementById('sleepModal').classList.remove('show'); }
+  function showSleepModal() { document.getElementById('sleepModal').classList.toggle('show'); }
+
+  function openFullscreen() {
+    const fs = document.getElementById('fullscreenPlayer');
+    if (currentSong) { document.getElementById('fullscreenArt').innerHTML = currentSong.artwork; document.getElementById('fullscreenTitle').innerText = currentSong.title; document.getElementById('fullscreenArtist').innerText = currentSong.artist; }
+    fs.classList.add('open');
+  }
+  function closeFullscreen() { document.getElementById('fullscreenPlayer').classList.remove('open'); }
+  window.openFullscreen = openFullscreen; window.closeFullscreen = closeFullscreen;
+
+  function updateFullscreenProgress() {
+    if (audio.duration && !isNaN(audio.duration)) {
+      const percent = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('fullscreenProgressFill').style.width = `${percent}%`;
+      document.getElementById('fullscreenCurrentTime').innerText = formatTime(audio.currentTime);
+      document.getElementById('fullscreenDurationTime').innerText = formatTime(audio.duration);
+    }
+  }
+
+  async function addLocalSong(file) {
+    if (!file || !file.type.includes('audio')) { showToast("Select MP3 file", true); return false; }
+    const title = file.name.replace(/\.(mp3|m4a|wav|ogg)$/i, '').substring(0, 30);
+    if (allSongs.some(s => s.title.toLowerCase() === title.toLowerCase())) { showToast(`"${title}" exists!`, true); return false; }
+    showToast(`📀 Saving...`);
+    try {
+      const genre = detectGenre(title);
+      const songId = `song_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
+      const fileData = await fileToBase64(file);
+      const url = URL.createObjectURL(file);
+      const newSong = { id: songId, title, artist: "My Library", url, fileData, isLocal: true, genre, artwork: getArtwork(genre), fileName: file.name };
+      await saveSongToDB(newSong);
+      allSongs.push(newSong);
+      updateCounts(); renderGrid(); renderPlaylists(); renderSmartSections();
+      if (shuffleMode) updateShuffleQueue();
+      if (allSongs.length === 1) loadSong(newSong, true);
+      showToast(`✅ "${title}" saved!`);
+      return true;
+    } catch (error) { showToast("Failed to save", true); return false; }
+  }
+
+  async function deleteSong(songId) {
+    const song = allSongs.find(s => s.id === songId);
+    if (!song) return;
+    if (song.url && song.url.startsWith('blob:')) URL.revokeObjectURL(song.url);
+    await deleteSongFromDB(songId);
+    allSongs = allSongs.filter(s => s.id !== songId);
+    for (let playlist of customPlaylists) { if (playlist.songIds.includes(songId)) { playlist.songIds = playlist.songIds.filter(id => id !== songId); await savePlaylistToDB(playlist); } }
+    if (currentSong?.id === songId) { audio.pause(); isPlaying = false; updatePlayButton(); if (allSongs.length > 0) loadSong(allSongs[0], false); else { currentSong = null; updatePlayerDisplay(); } }
+    updateCounts(); renderGrid(); renderPlaylists(); renderSmartSections(); if (shuffleMode) updateShuffleQueue();
+    showToast(`🗑️ "${song.title}" deleted`);
+  }
+
+  function getFilteredSongs() {
+    let filtered = [...allSongs];
+    if (currentPlaylist !== "all") {
+      const playlist = customPlaylists.find(p => p.id === currentPlaylist);
+      if (playlist) filtered = allSongs.filter(s => playlist.songIds.includes(s.id));
+      else filtered = allSongs.filter(s => s.genre === currentPlaylist);
+    }
+    if (searchQuery) filtered = filtered.filter(s => s.title.toLowerCase().includes(searchQuery.toLowerCase()));
+    return filtered;
+  }
+
+  function updateShuffleQueue() { shuffledQueue = [...getFilteredSongs()]; for (let i = shuffledQueue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffledQueue[i], shuffledQueue[j]] = [shuffledQueue[j], shuffledQueue[i]]; } }
+
+  function updateCounts() {
+    document.getElementById('allCount').innerText = allSongs.length;
+    document.getElementById('romanticCount').innerText = allSongs.filter(s => s.genre === 'romantic').length;
+    document.getElementById('upliftCount').innerText = allSongs.filter(s => s.genre === 'uplift').length;
+    document.getElementById('chillCount').innerText = allSongs.filter(s => s.genre === 'chill').length;
+  }
+
+  async function addToPlaylist(songId) {
+    if (customPlaylists.length === 0) { showToast("Create a playlist first!", true); return; }
+    const modal = document.createElement('div'); modal.className = 'modal';
+    modal.innerHTML = `<div class="modal-content"><h3>Add to Playlist</h3><select id="playlistSelect">${customPlaylists.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select><div class="modal-buttons"><button id="cancelBtn">Cancel</button><button id="addBtn">Add</button></div></div>`;
+    document.body.appendChild(modal);
+    document.getElementById('cancelBtn').onclick = () => modal.remove();
+    document.getElementById('addBtn').onclick = async () => {
+      const playlistId = document.getElementById('playlistSelect').value;
+      const playlist = customPlaylists.find(p => p.id === playlistId);
+      if (playlist && !playlist.songIds.includes(songId)) { playlist.songIds.push(songId); await savePlaylistToDB(playlist); renderPlaylists(); showToast(`✅ Added to ${playlist.name}`); }
+      else if (playlist && playlist.songIds.includes(songId)) showToast(`Already in ${playlist.name}`, true);
+      modal.remove();
+    };
+  }
+
+  function updatePlayerDisplay() {
+    if (currentSong) {
+      currentTitleSpan.innerText = currentSong.title; currentArtistSpan.innerText = currentSong.artist; miniArtSpan.innerHTML = currentSong.artwork;
+      mobileTrackTitle.innerText = currentSong.title; mobileTrackArtist.innerText = currentSong.artist; mobileMiniArt.innerHTML = currentSong.artwork;
+    } else {
+      currentTitleSpan.innerText = "No songs"; currentArtistSpan.innerText = "Add music"; miniArtSpan.innerHTML = "🎵";
+      mobileTrackTitle.innerText = "No songs"; mobileTrackArtist.innerText = "Add music"; mobileMiniArt.innerHTML = "🎵";
+    }
+  }
+
+  function loadSong(song, autoPlay = false) {
+    if (!song) return;
+    audio.pause();
+    audio.src = song.url;
+    audio.load();
+    currentSong = song;
+    updatePlayerDisplay();
+    if (autoPlay) { const playPromise = audio.play(); if (playPromise !== undefined) playPromise.then(() => { isPlaying = true; updatePlayButton(); recordPlay(song.id); if (audioContext) setupEqualizer(); }).catch(() => {}); }
+  }
+
+  function updatePlayButton() { const icon = isPlaying ? "⏸️" : "▶️"; if (playPauseBtn) playPauseBtn.innerHTML = icon; if (mobilePlayPauseBtn) mobilePlayPauseBtn.innerHTML = icon; if (document.getElementById('fullscreenPlayBtn')) document.getElementById('fullscreenPlayBtn').innerHTML = icon; }
+
+  function togglePlay() {
+    if (isPlaying) { audio.pause(); isPlaying = false; }
+    else { if (!currentSong && allSongs.length > 0) loadSong(allSongs[0], true); else if (currentSong) audio.play().then(() => { isPlaying = true; recordPlay(currentSong.id); if (audioContext) setupEqualizer(); }).catch(() => {}); else showToast("Add songs first!", true); }
+    updatePlayButton();
+  }
+
+  function nextTrack() {
+    if (allSongs.length === 0) return;
+    const filtered = getFilteredSongs(); if (filtered.length === 0) return;
+    let idx = filtered.findIndex(s => s.id === currentSong?.id); if (idx === -1) idx = 0;
+    loadSong(filtered[(idx + 1) % filtered.length], isPlaying);
+  }
+
+  function prevTrack() {
+    if (allSongs.length === 0) return;
+    const filtered = getFilteredSongs(); if (filtered.length === 0) return;
+    let idx = filtered.findIndex(s => s.id === currentSong?.id); if (idx === -1) idx = 0;
+    loadSong(filtered[(idx - 1 + filtered.length) % filtered.length], isPlaying);
+  }
+
+  function formatTime(sec) { return isNaN(sec) ? "0:00" : `${Math.floor(sec / 60)}:${Math.floor(sec % 60).toString().padStart(2, '0')}`; }
+
+  function updateProgress() {
+    if (audio.duration && !isNaN(audio.duration)) {
+      const percent = (audio.currentTime / audio.duration) * 100;
+      if (progressFill) progressFill.style.width = `${percent}%`;
+      if (mobileProgressFill) mobileProgressFill.style.width = `${percent}%`;
+      if (currentTimeSpan) currentTimeSpan.innerText = formatTime(audio.currentTime);
+      if (durationSpan) durationSpan.innerText = formatTime(audio.duration);
+      if (mobileCurrentTime) mobileCurrentTime.innerText = formatTime(audio.currentTime);
+      if (mobileDurationTime) mobileDurationTime.innerText = formatTime(audio.duration);
+      updateFullscreenProgress();
+    }
+  }
+
+  function setProgress(e, isMobile = false) {
+    const bar = isMobile ? mobileProgressBar : progressBg; if (!bar) return;
+    const rect = bar.getBoundingClientRect();
+    let percent = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    if (audio.duration) audio.currentTime = percent * audio.duration;
+  }
+
+  function setVolume(e) {
+    const rect = volumeBar.getBoundingClientRect();
+    let vol = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    audio.volume = vol; volumeFillDiv.style.width = `${vol * 100}%`;
+  }
+
+  function cycleSpeed() { const speeds = [1, 1.2, 1.5, 0.8]; currentSpeed = speeds[(speeds.indexOf(currentSpeed) + 1) % speeds.length]; audio.playbackRate = currentSpeed; speedBtn.innerText = `${currentSpeed}x`; showToast(`Speed: ${currentSpeed}x`); }
+  function toggleShuffle() { shuffleMode = !shuffleMode; if (shuffleMode) { updateShuffleQueue(); shuffleBtn.classList.add('active'); showToast("Shuffle ON"); } else { shuffleBtn.classList.remove('active'); showToast("Shuffle OFF"); } }
+  function toggleTheme() { document.body.classList.toggle('light-mode'); themeToggleBtn.innerHTML = document.body.classList.contains('light-mode') ? '☀️' : '🌙'; }
+
+  function showToast(msg, isErr = false) { const toast = document.createElement('div'); toast.className = `toast ${isErr ? 'error' : ''}`; toast.innerText = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2500); }
+
+  function renderGrid() {
+    const grid = document.getElementById('songsGrid'); if (!grid) return;
+    const filtered = getFilteredSongs();
+    if (filtered.length === 0) { grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px;"><div style="font-size:3rem;">🎵</div><h3>Your library is empty</h3><p style="color:var(--text-muted);">Click "+" to add songs</p></div>`; return; }
+    grid.innerHTML = filtered.map(song => `<div class="song-card" data-id="${song.id}"><div class="card-art">${song.artwork}<div class="add-to-playlist-icon" data-id="${song.id}">➕</div></div><div class="song-title">${song.title}</div><div class="song-sub">${song.artist}</div><button class="delete-song-btn" data-id="${song.id}">🗑️</button></div>`).join('');
+    document.querySelectorAll('.song-card').forEach(card => {
+      card.addEventListener('click', (e) => { if (e.target.classList.contains('delete-song-btn') || e.target.classList.contains('add-to-playlist-icon')) return; const id = card.getAttribute('data-id'); const song = allSongs.find(s => s.id === id); if (song) loadSong(song, true); });
+      card.querySelector('.delete-song-btn')?.addEventListener('click', (e) => { e.stopPropagation(); deleteSong(e.target.getAttribute('data-id')); });
+      card.querySelector('.add-to-playlist-icon')?.addEventListener('click', (e) => { e.stopPropagation(); addToPlaylist(e.target.getAttribute('data-id')); });
+    });
+  }
+
+  function renderPlaylists() {
+    const container = document.getElementById('customPlaylistsContainer');
+    if (!container) return;
+    if (customPlaylists.length === 0) { container.innerHTML = '<div style="color:var(--text-muted); padding:12px; text-align:center;">No playlists<br>Click "Create"</div>'; return; }
+    container.innerHTML = customPlaylists.map(p => `<div class="custom-playlist" data-id="${p.id}"><span>📋</span><span>${p.name}</span><span class="count">${p.songIds.length}</span></div>`).join('');
+    document.querySelectorAll('.custom-playlist').forEach(el => { el.addEventListener('click', () => { currentPlaylist = el.getAttribute('data-id'); updateActivePlaylist(); renderGrid(); if (shuffleMode) updateShuffleQueue(); }); });
+  }
+
+  function updateActivePlaylist() { document.querySelectorAll('.genre-playlist, .custom-playlist').forEach(el => { const val = el.getAttribute('data-genre') || el.getAttribute('data-id'); if (val === currentPlaylist) el.classList.add('active'); else el.classList.remove('active'); }); }
+
+  async function createPlaylist() {
+    const modal = document.createElement('div'); modal.className = 'modal';
+    modal.innerHTML = `<div class="modal-content"><h3>Create Playlist</h3><input id="playlistName" placeholder="Name"><div class="modal-buttons"><button id="cancelBtn">Cancel</button><button id="createBtn">Create</button></div></div>`;
+    document.body.appendChild(modal);
+    document.getElementById('cancelBtn').onclick = () => modal.remove();
+    document.getElementById('createBtn').onclick = async () => { const name = document.getElementById('playlistName').value.trim(); if (name) { const newPlaylist = { id: `playlist_${Date.now()}`, name, songIds: [] }; customPlaylists.push(newPlaylist); await savePlaylistToDB(newPlaylist); renderPlaylists(); showToast(`📁 "${name}" created!`); } modal.remove(); };
+  }
+
+  let vizInterval; const canvas = document.getElementById('audioVisualizer'); const ctx = canvas?.getContext('2d');
+  function startVisualizer() { if (!ctx) return; if (vizInterval) clearInterval(vizInterval); vizInterval = setInterval(() => { if (!isPlaying || !audio.src) { ctx.fillStyle = 'var(--bg-tertiary)'; ctx.fillRect(0, 0, canvas.width, canvas.height); return; } canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; const bars = 40; const barWidth = canvas.width / bars; ctx.fillStyle = 'var(--bg-tertiary)'; ctx.fillRect(0, 0, canvas.width, canvas.height); for (let i = 0; i < bars; i++) { const height = (Math.random() * 0.5 + 0.2) * canvas.height * audio.volume; ctx.fillStyle = '#1db954'; ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 2, height); } }, 50); }
+
+  const searchInput = document.getElementById("searchInput"); const shuffleBtn = document.getElementById("shuffleBtn"); const themeToggleBtn = document.getElementById("themeToggleBtn"); const menuToggleBtn = document.getElementById("menuToggleBtn"); const sidebar = document.getElementById("sidebar");
+  const playPauseBtn = document.getElementById("playPauseBtn"); const prevBtn = document.getElementById("prevBtn"); const nextBtn = document.getElementById("nextBtn"); const progressFill = document.getElementById("progressFill"); const progressBg = document.getElementById("progressBarBg"); const currentTimeSpan = document.getElementById("currentTime"); const durationSpan = document.getElementById("durationTime"); const currentTitleSpan = document.getElementById("currentTrackTitle"); const currentArtistSpan = document.getElementById("currentTrackArtist"); const miniArtSpan = document.getElementById("miniArt"); const volumeFillDiv = document.getElementById("volumeFill"); const volumeBar = document.getElementById("volumeBar"); const speedBtn = document.getElementById("speedBtn");
+  const mobilePlayPauseBtn = document.getElementById("mobilePlayPauseBtn"); const mobilePrevBtn = document.getElementById("mobilePrevBtn"); const mobileNextBtn = document.getElementById("mobileNextBtn"); const mobileProgressFill = document.getElementById("mobileProgressFill"); const mobileProgressBar = document.getElementById("mobileProgressBar"); const mobileCurrentTime = document.getElementById("mobileCurrentTime"); const mobileDurationTime = document.getElementById("mobileDurationTime"); const mobileTrackTitle = document.getElementById("mobileTrackTitle"); const mobileTrackArtist = document.getElementById("mobileTrackArtist"); const mobileMiniArt = document.getElementById("mobileMiniArt");
+
+  document.getElementById('exportBtn').addEventListener('click', exportLibrary);
+  document.getElementById('importBtn').addEventListener('click', triggerImport);
+  if (playPauseBtn) playPauseBtn.addEventListener('click', togglePlay);
+  if (mobilePlayPauseBtn) mobilePlayPauseBtn.addEventListener('click', togglePlay);
+  if (prevBtn) prevBtn.addEventListener('click', prevTrack);
+  if (mobilePrevBtn) mobilePrevBtn.addEventListener('click', prevTrack);
+  if (nextBtn) nextBtn.addEventListener('click', nextTrack);
+  if (mobileNextBtn) mobileNextBtn.addEventListener('click', nextTrack);
+  if (progressBg) progressBg.addEventListener('click', (e) => setProgress(e, false));
+  if (mobileProgressBar) mobileProgressBar.addEventListener('click', (e) => setProgress(e, true));
+  if (volumeBar) volumeBar.addEventListener('click', setVolume);
+  if (speedBtn) speedBtn.addEventListener('click', cycleSpeed);
+  if (shuffleBtn) shuffleBtn.addEventListener('click', toggleShuffle);
+  if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleTheme);
+  if (document.getElementById('sleepBtn')) document.getElementById('sleepBtn').addEventListener('click', showSleepModal);
+  document.querySelectorAll('.sleep-option[data-minutes]').forEach(option => { option.addEventListener('click', () => { const minutes = parseInt(option.getAttribute('data-minutes')); setSleepTimer(minutes); }); });
+  if (document.getElementById('cancelSleepTimer')) document.getElementById('cancelSleepTimer').addEventListener('click', cancelSleepTimer);
+  if (document.getElementById('eqBtn')) document.getElementById('eqBtn').addEventListener('click', () => document.getElementById('eqModal').classList.toggle('show'));
+  if (document.getElementById('resetEqBtn')) document.getElementById('resetEqBtn').addEventListener('click', () => { document.getElementById('eqBass').value = 0; document.getElementById('eqMid').value = 0; document.getElementById('eqTreble').value = 0; updateEqualizer(); });
+  if (document.getElementById('jumpBackBtn')) document.getElementById('jumpBackBtn').addEventListener('click', jumpBack);
+  if (document.getElementById('jumpForwardBtn')) document.getElementById('jumpForwardBtn').addEventListener('click', jumpForward);
+  if (document.getElementById('mobileJumpBackBtn')) document.getElementById('mobileJumpBackBtn').addEventListener('click', jumpBack);
+  if (document.getElementById('mobileJumpForwardBtn')) document.getElementById('mobileJumpForwardBtn').addEventListener('click', jumpForward);
+  if (document.getElementById('fullscreenPrevBtn')) document.getElementById('fullscreenPrevBtn').addEventListener('click', prevTrack);
+  if (document.getElementById('fullscreenPlayBtn')) document.getElementById('fullscreenPlayBtn').addEventListener('click', togglePlay);
+  if (document.getElementById('fullscreenNextBtn')) document.getElementById('fullscreenNextBtn').addEventListener('click', nextTrack);
+  if (document.getElementById('fullscreenProgressBar')) document.getElementById('fullscreenProgressBar').addEventListener('click', (e) => { const rect = e.target.getBoundingClientRect(); let percent = (e.clientX - rect.left) / rect.width; if (audio.duration) audio.currentTime = percent * audio.duration; });
+  document.getElementById('eqBass').addEventListener('input', updateEqualizer);
+  document.getElementById('eqMid').addEventListener('input', updateEqualizer);
+  document.getElementById('eqTreble').addEventListener('input', updateEqualizer);
+  const addBtn = document.getElementById('globalAddBtn'); if (addBtn) addBtn.addEventListener('click', () => { const input = document.createElement('input'); input.type = 'file'; input.accept = 'audio/*'; input.multiple = true; input.onchange = (e) => { Array.from(e.target.files).forEach(f => addLocalSong(f)); }; input.click(); });
+  const createPlaylistBtn = document.getElementById('createPlaylistBtn'); if (createPlaylistBtn) createPlaylistBtn.addEventListener('click', createPlaylist);
+  if (searchInput) searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderGrid(); if (shuffleMode) updateShuffleQueue(); });
+  document.querySelectorAll('.genre-playlist').forEach(p => { p.addEventListener('click', () => { currentPlaylist = p.getAttribute('data-genre'); updateActivePlaylist(); renderGrid(); if (shuffleMode) updateShuffleQueue(); }); });
+  if (menuToggleBtn) menuToggleBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+  document.addEventListener('click', (e) => { if (window.innerWidth <= 768 && sidebar && sidebar.classList.contains('open') && !sidebar.contains(e.target) && !menuToggleBtn.contains(e.target)) sidebar.classList.remove('open'); if (!document.getElementById('eqModal').contains(e.target) && !document.getElementById('eqBtn').contains(e.target)) document.getElementById('eqModal').classList.remove('show'); if (!document.getElementById('sleepModal').contains(e.target) && !document.getElementById('sleepBtn').contains(e.target)) document.getElementById('sleepModal').classList.remove('show'); });
+  audio.addEventListener('timeupdate', updateProgress);
+  audio.addEventListener('ended', nextTrack);
+  audio.addEventListener('play', () => { startVisualizer(); if (audioContext) setupEqualizer(); });
+  audio.volume = 0.7; if (volumeFillDiv) volumeFillDiv.style.width = "70%";
+
+  let touchStart = 0;
+  document.addEventListener('touchstart', (e) => { touchStart = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', (e) => { const diff = e.changedTouches[0].screenX - touchStart; if (Math.abs(diff) > 50 && allSongs.length > 0) { if (diff > 0) prevTrack(); else nextTrack(); } });
+
+  setInterval(() => { if (currentSong && isPlaying) localStorage.setItem(`pos_${currentSong.id}`, audio.currentTime); }, 5000);
+  const savedPosition = localStorage.getItem(`pos_${currentSong?.id}`); if (savedPosition && currentSong) audio.currentTime = parseFloat(savedPosition);
+
+  async function init() {
+    showToast("Loading library...");
+    try {
+      await openDB();
+      allSongs = await loadSongsFromDB();
+      customPlaylists = await loadPlaylistsFromDB() || [];
+      const stats = await loadStatsFromDB();
+      if (stats) { playCounts = stats.playCounts || {}; playHistory = stats.playHistory || []; }
+      updateCounts();
+      if (allSongs.length > 0) loadSong(allSongs[0], false);
+      renderGrid(); renderPlaylists(); renderSmartSections(); startVisualizer();
+      showToast(`🎵 ${allSongs.length} songs ready`);
+    } catch (error) { showToast("Error loading", true); }
+  }
+  init();
+</script>
+</body>
+</html>
